@@ -2272,9 +2272,7 @@ static Return_value get_ro_svars(Mili_family *fam, int state, Sub_srec *p_subrec
 {
     State_descriptor *p_sd;
     LONGLONG offset;
-    LONGLONG read_cnt, new_read_atoms, read_atoms, length;
-    int file_num;
-    LONGLONG buf_pos;
+    LONGLONG read_cnt, read_atoms;
     int i, j;
     int idx;
     int data_type;
@@ -2331,28 +2329,6 @@ static Return_value get_ro_svars(Mili_family *fam, int state, Sub_srec *p_subrec
         }
         offset = p_sd->offset + EXT_SIZE(fam, M_INT) + EXT_SIZE(fam, M_FLOAT) + p_subrec->offset +
                  p_subrec->lump_offsets[idx];
-        if ( fam->db_type == TAURUS_DB_TYPE )
-        {
-            file_num = p_sd->file;
-            while ( offset >= fam->cur_st_file_size )
-            {
-                offset -= fam->cur_st_file_size;
-                file_num++;
-            }
-            if ( file_num != p_sd->file )
-            {
-                rval = state_file_close(fam);
-                if ( rval != OK )
-                {
-                    break;
-                }
-                rval = state_file_open(fam, file_num, fam->access_mode);
-                if ( rval != OK )
-                {
-                    break;
-                }
-            }
-        }
         rval = seek_state_file(fam->cur_st_file, offset);
         if ( rval != OK )
         {
@@ -2361,56 +2337,10 @@ static Return_value get_ro_svars(Mili_family *fam, int state, Sub_srec *p_subrec
 
         /* Read data. */
         read_atoms = (LONGLONG)p_subrec->lump_atoms[idx];
-        if ( fam->db_type == TAURUS_DB_TYPE )
+        read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, p_obuf, read_atoms);
+        if ( read_cnt != read_atoms )
         {
-            length = read_atoms;
-            buf_pos = 0;
-            while ( length > 0 )
-            {
-                if ( offset + length * EXT_SIZE(fam, data_type) <= fam->cur_st_file_size )
-                {
-                    read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, p_obuf + buf_pos, length);
-                    if ( read_cnt < length )
-                    {
-                        rval = SHORT_READ;
-                        break;
-                    }
-                    length = 0;
-                }
-                else
-                {
-                    new_read_atoms = (LONGLONG)(fam->cur_st_file_size - offset) / EXT_SIZE(fam, data_type);
-                    read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, p_obuf + buf_pos, new_read_atoms);
-                    if ( read_cnt < new_read_atoms )
-                    {
-                        rval = SHORT_READ;
-                        break;
-                    }
-                    offset = 0;
-                    file_num++;
-                    ;
-                    rval = state_file_close(fam);
-                    if ( rval != OK )
-                    {
-                        break;
-                    }
-                    rval = state_file_open(fam, file_num, fam->access_mode);
-                    if ( rval != OK )
-                    {
-                        break;
-                    }
-                    length -= new_read_atoms;
-                    buf_pos += (new_read_atoms * EXT_SIZE(fam, data_type));
-                }
-            }
-        }
-        else
-        {
-            read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, p_obuf, read_atoms);
-            if ( read_cnt != (LONGLONG)read_atoms )
-            {
-                rval = SHORT_READ;
-            }
+            rval = SHORT_READ;
         }
 
         if ( rval != OK )
@@ -2488,9 +2418,6 @@ static Return_value get_oo_svars(Mili_family *fam, int state, Sub_srec *p_subrec
     LONGLONG offset;
     void (*dist_func)();
     LONGLONG read_cnt, read_atoms;
-    int file_num;
-    LONGLONG length, new_read_atoms;
-    LONGLONG buf_pos;
     int obj_vec_size, obj_vec_offset;
     int srec_id, superclass;
     int id, qty_facets;
@@ -2592,28 +2519,6 @@ static Return_value get_oo_svars(Mili_family *fam, int state, Sub_srec *p_subrec
             return rval;
         }
         offset = p_sd->offset + EXT_SIZE(fam, M_INT) + EXT_SIZE(fam, M_FLOAT) + p_subrec->offset;
-        if ( fam->db_type == TAURUS_DB_TYPE )
-        {
-            file_num = p_sd->file;
-            while ( offset >= fam->cur_st_file_size )
-            {
-                offset -= fam->cur_st_file_size;
-                file_num++;
-            }
-            if ( file_num != p_sd->file )
-            {
-                rval = state_file_close(fam);
-                if ( rval != OK )
-                {
-                    return rval;
-                }
-                rval = state_file_open(fam, file_num, fam->access_mode);
-                if ( rval != OK )
-                {
-                    return rval;
-                }
-            }
-        }
         rval = seek_state_file(fam->cur_st_file, offset);
         if ( rval != OK )
         {
@@ -2630,66 +2535,14 @@ static Return_value get_oo_svars(Mili_family *fam, int state, Sub_srec *p_subrec
             read_atoms = p_subrec->lump_atoms[0] * p_subrec->mo_qty;
         }
 
-        if ( fam->db_type == TAURUS_DB_TYPE )
+        read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, (char *)ibuf, read_atoms);
+        if ( read_cnt != read_atoms )
         {
-            length = read_atoms;
-            buf_pos = 0;
-            while ( length > 0 )
+            if ( p_bq->buffer_count == 0 )
             {
-                if ( offset + length * EXT_SIZE(fam, data_type) <= fam->cur_st_file_size )
-                {
-                    read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, (char *)ibuf + buf_pos, length);
-                    if ( read_cnt < (LONGLONG)length )
-                    {
-                        if ( p_bq->buffer_count == 0 )
-                        {
-                            free(ibuf);
-                        }
-                        return SHORT_READ;
-                    }
-                    length = 0;
-                }
-                else
-                {
-                    new_read_atoms = (LONGLONG)(fam->cur_st_file_size - offset) / EXT_SIZE(fam, data_type);
-                    read_cnt =
-                        fam->state_read_funcs[data_type](fam->cur_st_file, (char *)ibuf + buf_pos, new_read_atoms);
-                    if ( read_cnt < new_read_atoms )
-                    {
-                        if ( p_bq->buffer_count == 0 )
-                        {
-                            free(ibuf);
-                        }
-                        return SHORT_READ;
-                    }
-                    offset = 0;
-                    file_num++;
-                    rval = state_file_close(fam);
-                    if ( rval != OK )
-                    {
-                        return rval;
-                    }
-                    rval = state_file_open(fam, file_num, fam->access_mode);
-                    if ( rval != OK )
-                    {
-                        return rval;
-                    }
-                    length -= new_read_atoms;
-                    buf_pos += (new_read_atoms * EXT_SIZE(fam, data_type));
-                }
+                free(ibuf);
             }
-        }
-        else
-        {
-            read_cnt = fam->state_read_funcs[data_type](fam->cur_st_file, (char *)ibuf, read_atoms);
-            if ( read_cnt != read_atoms )
-            {
-                if ( p_bq->buffer_count == 0 )
-                {
-                    free(ibuf);
-                }
-                return SHORT_READ;
-            }
+            return SHORT_READ;
         }
     }
 

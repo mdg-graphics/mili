@@ -3,7 +3,7 @@
 ## Project map
 
 Mili is a C and Fortran library for MDG simulation databases. The top-level
-`CMakeLists.txt` builds the Mili, Taurus, and extended printf libraries from
+`CMakeLists.txt` builds the Mili and extended printf libraries from
 `src/`, plus `xmilics` and other command-line tools from `utils/`. Public headers
 include `src/mili.h`; changes to file formats or public APIs need corresponding
 reader/writer and compatibility checks.

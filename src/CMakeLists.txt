@@ -62,21 +62,6 @@ set(MILI_HEADER_FILES
     ${CMAKE_BINARY_DIR}/include/mili_config.h
 )
 
-# Taurus Library Source/Headers
-set(TAURUS_SOURCE_FILES
-    ${TAURUS_SOURCE_FILES}
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_db.c
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_mesh_u.c
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_svars.c
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_srec.c
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_util.c
-)
-
-set(TAURUS_HEADER_FILES
-    ${TAURUS_HEADER_FILES}
-    ${CMAKE_CURRENT_LIST_DIR}/taurus_db.h
-)
-
 # Extended Printf library Source/Headers
 set(EPRTF_SOURCE_FILES
     ${EPRTF_SOURCE_FILES}
@@ -95,10 +80,6 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/include)
 
 if( ENABLE_MILI )
     file(COPY ${MILI_HEADER_FILES} DESTINATION ${CMAKE_BINARY_DIR}/include)
-endif()
-
-if( ENABLE_TAURUS )
-    file(COPY ${TAURUS_HEADER_FILES} DESTINATION ${CMAKE_BINARY_DIR}/include)
 endif()
 
 if( ENABLE_EPRINTF )
@@ -130,17 +111,6 @@ if( ENABLE_MILI )
     install( TARGETS mili LIBRARY DESTINATION lib ARCHIVE DESTINATION lib )
 endif()
 
-# Create Taurus Library
-if( ENABLE_TAURUS )
-    blt_add_library(
-        NAME taurus
-        SOURCES ${TAURUS_SOURCE_FILES}
-        HEADERS ${TAURUS_HEADER_FILES}
-    )
-    install( FILES ${TAURUS_HEADER_FILES} DESTINATION include )
-    install( TARGETS taurus LIBRARY DESTINATION lib ARCHIVE DESTINATION lib )
-endif()
-
 # Create eprtf Library
 if( ENABLE_EPRINTF )
     blt_add_library(
@@ -170,7 +140,7 @@ if( CLANGFORMAT_FOUND )
 
     blt_add_code_checks(
         PREFIX mili_format_checks
-        SOURCES ${MILI_SOURCE_FILES} ${MILI_HEADERS_TO_FORMAT} ${TAURUS_SOURCE_FILES} ${TAURUS_HEADER_FILES}
+        SOURCES ${MILI_SOURCE_FILES} ${MILI_HEADERS_TO_FORMAT}
         CLANGFORMAT_CFG_FILE ${PROJECT_SOURCE_DIR}/scripts/style/clang-format.yaml
     )
 

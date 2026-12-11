@@ -2290,16 +2290,6 @@ Return_value mc_close(Famid fam_id)
     }
 
     fam = fam_list[fam_id];
-    /*
-     * Reset the non-state file count to 1 for taurus databases.
-     * There may be more than one physical file for all the non-state
-     * data, but there is only one 'logical' non-state file for taurus.
-     */
-    if ( fam->db_type == TAURUS_DB_TYPE )
-    {
-        fam->file_count = 1;
-    }
-
     json_value_free(fam->root_value);
 
     if ( fam->cur_file != NULL )
@@ -3354,11 +3344,7 @@ Return_value non_state_file_open(Mili_family *fam, int index, char mode)
 
         set_file_access(mode, fcnt > index, access);
         rval = open_buffered(fname, access, &fam->cur_file, &fam->cur_file_size);
-        /**/
-        /* "next_free_byte" is managed as "cur_file_size" should be, and the two
-         * should probably be consolidated, but need to check libtaurus's
-         * dependencies on "cur_file_size" first.
-         */
+        /* next_free_byte tracks the append position for the current file. */
         fam->next_free_byte = fam->cur_file_size;
 
         /* Set current file index and manage directory. */
@@ -3510,7 +3496,7 @@ Return_value non_state_file_close(Mili_family *fam)
     rval = OK;
     if ( fam->cur_file != NULL )
     {
-        if ( COMMIT_NS(fam) && (fam->db_type != TAURUS_DB_TYPE) )
+        if ( COMMIT_NS(fam) )
         {
             rval = commit_non_state(fam);
             if ( rval != OK )
@@ -3691,10 +3677,7 @@ Return_value ti_file_open(Famid fam_id, int index, char mode)
 
         rval = open_buffered(fname, access, &fam->ti_cur_file, &fam->ti_cur_file_size);
 
-        /* "next_free_byte" is managed as "ti_cur_file_size" should be, and the two
-         * should probably be consolidated, but need to check libtaurus's
-         * dependencies on "cur_file_size" first.
-         */
+        /* ti_next_free_byte tracks the append position for the current file. */
         fam->ti_next_free_byte = fam->ti_cur_file_size;
 
         /* Set current file index and manage directory. */
@@ -4105,7 +4088,7 @@ int mc_htable_search_wildcard(int fid, int list_len, Bool_type allow_duplicates,
     int old_ti_file = 0;
     pos = 0;
     fam = fam_list[fid];
-    if ( (fam->db_type != TAURUS_DB_TYPE) && fam->char_header[DIR_VERSION_IDX] == 1 && fam->ti_enable )
+    if ( fam->char_header[DIR_VERSION_IDX] == 1 && fam->ti_enable )
     {
         table = fam->ti_param_table;
         old_ti_file = 1;
@@ -4172,7 +4155,7 @@ int mc_ti_htable_search_wildcard(int fid, int list_len, Bool_type allow_duplicat
     int old_ti_file = 0;
 
     fam = fam_list[fid];
-    if ( (!fam->db_type == TAURUS_DB_TYPE) && fam->char_header[DIR_VERSION_IDX] == 1 && fam->ti_enable )
+    if ( fam->char_header[DIR_VERSION_IDX] == 1 && fam->ti_enable )
     {
         table = fam->ti_param_table;
         old_ti_file = 1;

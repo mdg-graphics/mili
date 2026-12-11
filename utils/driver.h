@@ -201,10 +201,6 @@ extern Database_type db_type;
 extern int mili_db_open(char *, int *);
 extern int mili_db_cleanse_state_var(State_variable *);
 
-/* Taurus plotfile wrappers. */
-extern int taurus_db_open(char *, int *);
-extern int taurus_db_close(Mili_analysis *);
-
 /* result_data.c */
 extern void load_result(Mili_analysis *, Bool_type, Bool_type);
 extern Bool_type load_subrecord_result(Mili_analysis *, int, Bool_type, Bool_type);

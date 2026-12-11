@@ -196,7 +196,7 @@ This will build:
 ### 3. Give files to mdgadmin
 
 ```
-give mdgadmin lib/libmili.a lib/libtaurus.a lib/libeprtf.a
+give mdgadmin lib/libmili.a lib/libeprtf.a
 ```
 
 ### 4. Login as mdgadmin
@@ -215,15 +215,15 @@ If this is a new version then we need to create a new directory. Follow the step
 8. `ln -sf [New version name] lib.alpha`
 9. `cd lib.alpha/lib`
 10. `take -f <your username>`
-11. `chmod g+rx libeprtf.a libmili.a libtaurus.a`
+11. `chmod g+rx libeprtf.a libmili.a`
 
 ### NOT a new version
 
 5. `cd /collab/usr/apps/mdg/archive/milidir/[lib.alpha|lib.production|V23_02]/lib`
 6. `mkdir mili-MM.DD.YYYY` (MM.DD.YYYY should be date of version being moved)
-7. `mv libmili.a libtaurus.a lib eprtf.a mili-MM.DD.YYYY/`
+7. `mv libmili.a libeprtf.a mili-MM.DD.YYYY/`
 8. `take -f <your username>`
-9. `chmod g+rx libeprtf.a libmili.a libtaurus.a`
+9. `chmod g+rx libeprtf.a libmili.a`
 
 ### Install new include files
 

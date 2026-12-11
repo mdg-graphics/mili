@@ -94,8 +94,7 @@ typedef enum
 typedef enum
 {
     MILI_DB_TYPE,
-    TAURUS_DB_TYPE,
-    SILO_DB_TYPE
+    SILO_DB_TYPE = 2
 } Database_type;
 
 typedef enum
@@ -351,8 +350,7 @@ typedef enum
     BAD_CONTROL_STRING,
     MULTIPLE_HEADER_READ,  // 190
     MAPPED_OLD_HEADER,
-    TAURUS_INCOMPLETE_GEOM,
-    INVALID_CLASS_NAME,
+    INVALID_CLASS_NAME = 193,
     IOS_NO_VIABLE_BUFFER,
     IOS_ALLOC_FAILED,
     IOS_STR_DUP_FAILED,
