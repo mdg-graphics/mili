@@ -42,7 +42,7 @@ if( ENABLE_XMILICS )
         NAME xmilics
         SOURCES ${XMILICS_SOURCE_FILES}
         HEADERS ${XMILICS_HEADER_FILES}
-        DEPENDS_ON mili taurus
+        DEPENDS_ON mili
     )
     target_include_directories( xmilics PUBLIC ${CMAKE_BINARY_DIR}/include )
     install( TARGETS xmilics RUNTIME DESTINATION bin )

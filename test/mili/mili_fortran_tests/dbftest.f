@@ -294,7 +294,7 @@ c.....MUST open the family
       end if
 
 c.....Write a title
-      call mf_wrt_string( fid, 'title', "General Taurus-db-like test", 
+      call mf_wrt_string( fid, 'title', "General plot database test",
      +                    stat )
       call mf_print_error( 'mf_wrt_string', stat )
 
@@ -540,7 +540,7 @@ c.....Create a state record format descriptor
 c.....In this example, the definitions below format a state record with
 c     global data first, followed by nodal data, hex data, beam data, 
 c     and shell data.  As this example purports to format a record
-c     similar to that used in the existing Taurus plotfile, there is only
+c     similar to that used in legacy plotfiles, there is only
 c     one set of state variables for each object type, and so each call
 c     includes only one object ident block which encompasses all of the
 c     nodes or elements for the type.  In general, there can be any number

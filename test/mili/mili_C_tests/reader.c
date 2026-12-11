@@ -84,14 +84,11 @@ main( int argc, char *argv[] )
     mc_ti_enable(fid);
 
 
-    /* Determine database type - Mili or */
+    /* Determine the database type. */
 
     mr_is_known_db( fname_in, &db_type );
 
-    if (db_type==MILI_DB_TYPE)
-        printf("Opening Mili Database: %s", fname_in);
-    else
-        printf("Opening Taurus Database: %s", fname_in);
+    printf("Opening Mili Database: %s", fname_in);
 
     status = mr_open_input_dbase( fname_in, &analy );
 

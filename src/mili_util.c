@@ -870,11 +870,6 @@ void make_fnam(int ftype, Mili_family *fam, int fnum, char dest[])
 {
     char numtext[8];
 
-    if ( fam->db_type == TAURUS_DB_TYPE )
-    {
-        ftype = TAURUS_DATA;
-    }
-
     switch ( ftype )
     {
         case STATE_DATA:
@@ -884,21 +879,6 @@ void make_fnam(int ftype, Mili_family *fam, int fnum, char dest[])
         case NON_STATE_DATA:
             to_base26(fnum, TRUE, numtext);
             sprintf(dest, "%s%s", fam->root, numtext);
-            break;
-
-        case TAURUS_DATA:
-            if ( fnum == 0 )
-            {
-                strcpy(dest, fam->root);
-            }
-            else if ( fnum < 100 )
-            {
-                sprintf(dest, "%s%02d", fam->root, fnum);
-            }
-            else
-            {
-                sprintf(dest, "%s%03d", fam->root, fnum);
-            }
             break;
 
         case WRITE_LOCK:
@@ -2203,9 +2183,6 @@ void mc_print_error(char *preamble, int rval)
                     "%sMili - Mapped old header format into new "
                     "format.\n",
                     pre);
-            break;
-        case (int)TAURUS_INCOMPLETE_GEOM:
-            fprintf(stderr, "%sMili(Taurus) - Incomplete geometry data.\n", pre);
             break;
         case (int)INVALID_CLASS_NAME:
             fprintf(stderr, "%sMili - Invalid class name specification.\n", pre);

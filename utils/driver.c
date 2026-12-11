@@ -69,7 +69,7 @@ static void usage(void)
     printf("\n");
     printf("Usage: \n");
     printf("  xmilics -i <input_base_name> [-o <output_base_name>]\n\n");
-    printf("  ###    Read serial Taurus or parallel Mili database, ###\n");
+    printf("  ###             Read parallel Mili database,       ###\n");
     printf("  ###    Write serial Mili database                    ###\n");
     printf("\n");
     printf("OPTIONS:\n\n");
@@ -876,18 +876,7 @@ int main(int argc, char *argv[])
         exit(1);
     }
 
-    if ( db_type == TAURUS_DB_TYPE )
-    {
-        fprintf(stderr, "\n\t****************************************************");
-        fprintf(stderr, "\n\t*                                                  *");
-        fprintf(stderr, "\n\t*          Taurus DataBase are deprecated.         *");
-        fprintf(stderr, "\n\t*          If you need to use a taurus DB          *");
-        fprintf(stderr, "\n\t*          please use a version of the combiner    *");
-        fprintf(stderr, "\n\t*          prior to 12.1 .                         *");
-        fprintf(stderr, "\n\t*                                                  *");
-        fprintf(stderr, "\n\t****************************************************\n\n");
-    }
-    else if ( db_type == MILI_DB_TYPE )
+    if ( db_type == MILI_DB_TYPE )
     {
 #if TIMER
         stop_time = clock();

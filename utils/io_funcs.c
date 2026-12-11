@@ -1,7 +1,7 @@
 /* $Id: io_funcs.c,v 1.20 2012/12/13 17:04:05 durrenberger1 Exp $ */
 /*
- * io_wrappers.c - Wrappers for Mili and Taurus plotfile I/O functions
- *                 which implement a standard Griz I/O interface.
+ * io_wrappers.c - Mili plotfile I/O wrappers which implement a
+ *                 standard Griz I/O interface.
  *
  *      Douglas E. Speck
  *      Methods Development Group
@@ -11,7 +11,6 @@
  * Copyright (c) 1997 Regents of the University of California
  */
 #include <stdlib.h>
-#include "taurus_db.h"
 #include "driver.h"
 
 /************************************************************
@@ -103,85 +102,6 @@ extern int mili_db_open(char *path_root, int *p_dbid)
 }
 
 /************************************************************
- * TAG( taurus_db_open )
- *
- * Open a Taurus plotfile database family.
- */
-extern int taurus_db_open(char *path_root, int *p_dbid)
-{
-    char *p_c;
-    char *p_root_start, *p_root_end;
-    char *p_src, *p_dest;
-    char *path;
-    char root[128];
-    char path_text[256];
-    int rval;
-    Famid dbid;
-
-    /* Scan forward to end of name string. */
-    for ( p_c = path_root; *p_c != '\0'; p_c++ )
-    {
-        ;
-    }
-
-    /* Scan backward to last non-slash character. */
-    for ( p_c--; *p_c == '/' && p_c != path_root; p_c-- )
-    {
-        ;
-    }
-    p_root_end = p_c;
-
-    /* Scan backward to last slash character preceding last non-slash char. */
-    for ( ; *p_c != '/' && p_c != path_root; p_c-- )
-    {
-        ;
-    }
-
-    p_root_start = (*p_c == '/') ? p_c + 1 : p_c;
-
-    /* Generate the path argument to taurus_open(). */
-    if ( p_root_start == path_root )
-    /* No path preceding root name. */
-    {
-        path = NULL;
-    }
-    else
-    {
-        /* Copy path (less last slash). */
-
-        path = path_text;
-
-        for ( p_src = path_root, p_dest = path_text; p_src < p_root_start - 1; *p_dest++ = *p_src++ )
-        {
-            ;
-        }
-
-        if ( p_src == path_root )
-        /* Path must be just "/".  If that's what the app wants... */
-        {
-            *p_dest++ = *path_root;
-        }
-
-        *p_dest = '\0';
-    }
-
-    /* Generate root name argument to taurus_open(). */
-    for ( p_src = p_root_start, p_dest = root; p_src <= p_root_end; *p_dest++ = *p_src++ )
-    {
-        ;
-    }
-    *p_dest = '\0';
-
-    rval = taurus_open(root, path, "r", &dbid);
-
-    if ( rval == 0 )
-    {
-        *p_dbid = dbid;
-    }
-
-    return rval;
-}
-/************************************************************
  * TAG( open_input_dbase )
  *
  * Open a plotfile and initialize an database.
@@ -194,31 +114,17 @@ Bool_type open_input_dbase(char *fname, Mili_analysis *analy)
      * Don't fail before db is actually open.
      */
 
-    /* Initialize I/O functions by database type. */
     if ( !is_known_db(fname, &db_type) )
     {
         fprintf(stderr, "\n\t WARNING: Unable to identify database type. %s", fname);
         return FALSE;
     }
 
-    /* Open the database. */
-    if ( db_type == MILI_DB_TYPE )
+    stat = mili_db_open(fname, &analy->db_ident);
+    if ( stat != OK )
     {
-        stat = mili_db_open(fname, &analy->db_ident);
-        if ( stat != OK )
-        {
-            fprintf(stderr, "\n\t WARNING: Unable to open Mili database.");
-            return FALSE;
-        }
-    }
-    else if ( db_type == TAURUS_DB_TYPE )
-    {
-        stat = taurus_db_open(fname, &analy->db_ident);
-        if ( stat != OK )
-        {
-            fprintf(stderr, "\n\t WARNING: Unable to open Taurus database.");
-            return FALSE;
-        }
+        fprintf(stderr, "\n\t WARNING: Unable to open Mili database.");
+        return FALSE;
     }
     if ( analy->root_name == NULL )
     {
@@ -268,7 +174,7 @@ Bool_type open_output_dbase(char *path_root, Mili_analysis *dbase)
 
     p_root_start = (*p_c == '/') ? p_c + 1 : p_c;
 
-    /* Generate the path argument to taurus_open(). */
+    /* Generate the path argument to mc_open(). */
     if ( p_root_start == path_root )
     /* No path preceding root name. */
     {
@@ -294,7 +200,7 @@ Bool_type open_output_dbase(char *path_root, Mili_analysis *dbase)
         *p_dest = '\0';
     }
 
-    /* Generate root name argument to taurus_open(). */
+    /* Generate root name argument to mc_open(). */
     for ( p_src = p_root_start, p_dest = root; p_src <= p_root_end; *p_dest++ = *p_src++ )
     {
         ;
